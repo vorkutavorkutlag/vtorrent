@@ -35,6 +35,7 @@ int main(void) {
     std::println("Iter");
     std::this_thread::sleep_for(std::chrono::seconds(1));
     std::set<vtorrent::tracker::basic_peer> new_peers{};
+
     {
       std::lock_guard<std::mutex> lock(tracker_cb->mtx_);
       std::set_difference(tracker_cb->peers_.begin(), tracker_cb->peers_.end(),

@@ -3,8 +3,8 @@
 #include <boost/url/parse.hpp>
 #include <boost/url/url_view.hpp>
 #include <cpr/cpr.h>
-#include <iostream>
 #include <tracker.hpp>
+#include <tuple>
 
 namespace bio = boost::asio;
 
@@ -19,7 +19,7 @@ std::unique_ptr<Session> make_session(std::string &&url,
       return std::make_unique<SessionUDP>(std::move(url), cb);
     if (url.starts_with(globals::HTTP_url_prefix))
       return std::make_unique<SessionHTTP>(std::move(url), cb);
-  } catch (...) {
+  } catch (std::runtime_error) {
     return nullptr;
   }
 
@@ -45,7 +45,8 @@ SessionUDP::SessionUDP(std::string &&url, std::shared_ptr<Tracker_CB> cb)
                       ->endpoint();
 
   if (!parse_result->port().empty()) {
-    socket_.connect(endpoint, ec);
+
+    std::ignore = socket_.connect(endpoint, ec);
 
     // url port is open
     if (!ec) {
@@ -57,7 +58,7 @@ SessionUDP::SessionUDP(std::string &&url, std::shared_ptr<Tracker_CB> cb)
   // bep specifies interval [6881, 6889]
   for (endpoint.port(6881); endpoint.port() <= 6889;
        endpoint.port(endpoint.port() + 1)) {
-    socket_.connect(endpoint, ec);
+    std::ignore = socket_.connect(endpoint, ec);
     if (!ec) {
       port_ = endpoint.port(); // could be removed later?
       return;
@@ -185,7 +186,8 @@ bool SessionUDP::announce(uint64_t conn_id) {
 
   std::array<uint8_t, 1220> resp_buf{};
   size_t resp_size = socket_.receive(boost::asio::buffer(resp_buf), 0, ec);
-  if (ec || resp_size < 20)
+
+  if (ec || resp_size < 20 || (resp_size - 20) % 6 != 0)
     return false;
 
   uint32_t resp_action =

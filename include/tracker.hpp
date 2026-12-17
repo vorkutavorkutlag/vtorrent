@@ -39,6 +39,7 @@ struct Tracker_CB {
   uint64_t left_{};
   uint8_t event_{};
 
+  // should change to std::flat_set
   std::set<basic_peer> peers_{};
 };
 

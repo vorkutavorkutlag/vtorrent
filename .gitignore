@@ -4,3 +4,4 @@ CMakePresets.json
 /build/
 *vtorrent*
 .vscode/
+*.kate-swp
